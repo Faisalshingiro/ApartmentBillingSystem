@@ -1,0 +1,101 @@
+@page
+@model ApartmentBillingSystem.Pages.Reports.MonthlyRevenueModel
+@{
+    ViewData["Title"] = "Monthly Revenue Report";
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>@ViewData["Title"]</h2>
+        <a asp-page-handler="DownloadPdf"
+           asp-route-year="@Model.Year"
+           asp-route-month="@Model.Month"
+           class="btn btn-primary">
+            <i class="fas fa-download me-1"></i> Download PDF
+        </a>
+    </div>
+
+    <form method="get" class="row g-3 mb-4">
+        <div class="col-md-3">
+            <select asp-for="Month" asp-items="Model.Months" class="form-select"></select>
+        </div>
+        <div class="col-md-3">
+            <select asp-for="Year" asp-items="Model.Years" class="form-select"></select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </div>
+    </form>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Total Billed</h6>
+                    <h4 class="mb-0">@Model.TotalBilled.ToString("C2")</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Total Paid</h6>
+                    <h4 class="mb-0">@Model.TotalPaid.ToString("C2")</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Outstanding</h6>
+                    <h4 class="mb-0 @(Model.TotalOutstanding > 0 ? "text-danger" : "text-success")">
+                        @Model.TotalOutstanding.ToString("C2")
+                    </h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Bills</th>
+                            <th class="text-end">Total Billed</th>
+                            <th class="text-end">Total Paid</th>
+                            <th class="text-end">Outstanding</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.RevenueData)
+                        {
+                            <tr>
+                                <td>@item.Month</td>
+                                <td>@item.BillCount</td>
+                                <td class="text-end">@item.TotalBilled.ToString("C2")</td>
+                                <td class="text-end">@item.TotalPaid.ToString("C2")</td>
+                                <td class="text-end @(item.Outstanding > 0 ? "text-danger" : "text-success")">
+                                    @item.Outstanding.ToString("C2")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="table-active">
+                        <tr>
+                            <th>Total</th>
+                            <th>@Model.RevenueData.Sum(x => x.BillCount)</th>
+                            <th class="text-end">@Model.TotalBilled.ToString("C2")</th>
+                            <th class="text-end">@Model.TotalPaid.ToString("C2")</th>
+                            <th class="text-end @(Model.TotalOutstanding > 0 ? "text-danger" : "text-success")">
+                                @Model.TotalOutstanding.ToString("C2")
+                            </th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

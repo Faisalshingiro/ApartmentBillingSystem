@@ -1,0 +1,87 @@
+@page
+@model ApartmentBillingSystem.Pages.Bills.IndexModel
+@{
+    ViewData["Title"] = "Bills";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Billing Management</h2>
+    <a asp-page="Generate" class="btn btn-primary">Generate Monthly Bills</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (Model.Bills != null && Model.Bills.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Tenant</th>
+                    <th>Room</th>
+                    <th>Billing Month</th>
+                    <th>Total Amount</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var bill in Model.Bills)
+                {
+                    <tr>
+                        <td>@bill.Tenant.FullName</td>
+                        <td>@(bill.Tenant.RoomNumber ?? "N/A")</td>
+                        <td>@bill.BillingMonth.ToString("MMMM yyyy")</td>
+                        <td>@CurrencyHelper.FormatRWF(bill.TotalAmount)</td>
+                        <td>@bill.DueDate.ToString("MM/dd/yyyy")</td>
+                        <td>
+                            @if (bill.IsPaid || bill.PaymentStatus == PaymentStatus.Approved)
+                            {
+                                <span class="badge bg-success">Paid</span>
+                            }
+                            else if (bill.PaymentStatus == PaymentStatus.PaymentSubmitted)
+                            {
+                                <span class="badge bg-info">Payment Submitted - Needs Approval</span>
+                            }
+                            else if (bill.IsOverdue)
+                            {
+                                <span class="badge bg-danger">Overdue</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning">Pending</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-page="./Details" asp-route-id="@bill.Id" class="btn btn-sm btn-info">View</a>
+                            <a asp-page="./Edit" asp-route-id="@bill.Id" class="btn btn-sm btn-warning">Edit</a>
+                            @if (bill.PaymentStatus == PaymentStatus.PaymentSubmitted)
+                            {
+                                <form method="post" asp-page-handler="ApprovePayment" asp-route-id="@bill.Id" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Approve this payment?');">
+                                        <i class="bi bi-check-circle"></i> Approve
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <p>No bills found. <a asp-page="Generate">Generate monthly bills</a> to get started.</p>
+    </div>
+}
+
+

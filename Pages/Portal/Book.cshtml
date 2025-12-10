@@ -1,0 +1,53 @@
+@page
+@model ApartmentBillingSystem.Pages.Portal.BookModel
+@{
+    ViewData["Title"] = "Book an Apartment";
+}
+
+<div class="container mt-4">
+    <h1 class="text-center text-primary mb-5">Available Apartments</h1>
+
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert alert-info">@Model.Message</div>
+    }
+
+    <div class="row">
+        @foreach (var apt in Model.AvailableApartments)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm hover-shadow transition">
+                    @if (!string.IsNullOrEmpty(apt.ImageUrl))
+                    {
+                        <img src="@apt.ImageUrl" class="card-img-top" alt="Room @apt.RoomNumber" style="height: 200px; object-fit: cover;" onerror="this.onerror=null; this.src='https://via.placeholder.com/400x200?text=No+Image';">
+                    }
+                    else
+                    {
+                         <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 200px;">
+                             <span>No Image</span>
+                         </div>
+                    }
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">Room @apt.RoomNumber</h5>
+                            <span class="badge bg-primary">@apt.RoomType</span>
+                        </div>
+                        <h6 class="card-subtitle mb-2 text-muted">Floor: @apt.Floor</h6>
+                        <p class="card-text">@apt.Description</p>
+                        <h4 class="text-success mb-3">@CurrencyHelper.FormatCurrency(apt.RentAmount) <small class="text-muted fs-6">/ night</small></h4>
+                        
+                        <a asp-page="./BookDetails" asp-route-id="@apt.Id" class="btn btn-primary w-100">
+                            Book Now <i class="bi bi-calendar-check ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+        @if (!Model.AvailableApartments.Any())
+        {
+            <div class="col-12 text-center">
+                <p class="lead text-muted">No apartments available at the moment. Please check back later.</p>
+            </div>
+        }
+    </div>
+</div>

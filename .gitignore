@@ -1,0 +1,19 @@
+﻿# Visual Studio backup and settings folders
+.vs/
+*.user
+*.suo
+
+# Build folders
+bin/
+obj/
+
+# Visual Studio cache files
+*.cache
+*.vsidx
+*.db
+
+# Logs
+*.log
+
+# Publish output
+**/publish/

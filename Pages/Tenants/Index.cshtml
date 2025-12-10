@@ -1,0 +1,63 @@
+@page
+@model ApartmentBillingSystem.Pages.Tenants.IndexModel
+@{
+    ViewData["Title"] = "Tenants";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Tenant Management</h2>
+    <a asp-page="Create" class="btn btn-primary">Add New Tenant</a>
+</div>
+
+@if (Model.Tenants != null && Model.Tenants.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Room Number</th>
+                    <th>Check-In Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var tenant in Model.Tenants)
+                {
+                    <tr>
+                        <td>@tenant.FullName</td>
+                        <td>@tenant.Email</td>
+                        <td>@tenant.PhoneNumber</td>
+                        <td>@(tenant.RoomNumber ?? "N/A")</td>
+                        <td>@(tenant.CheckInDate?.ToString("MM/dd/yyyy") ?? "N/A")</td>
+                        <td>
+                            @if (tenant.IsActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-page="./Details" asp-route-id="@tenant.Id" class="btn btn-sm btn-info">Details</a>
+                            <a asp-page="./Edit" asp-route-id="@tenant.Id" class="btn btn-sm btn-warning">Edit</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <p>No tenants found. <a asp-page="Create">Create a new tenant</a> to get started.</p>
+    </div>
+}
+
+

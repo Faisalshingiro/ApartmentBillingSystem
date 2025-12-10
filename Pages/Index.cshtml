@@ -1,0 +1,236 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Welcome";
+}
+
+@if (!User.Identity.IsAuthenticated)
+{
+    <div class="position-relative overflow-hidden p-3 p-md-5 m-md-3 text-center bg-light" style="
+            background-image: url('https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 80vh;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;">
+        
+        <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark" style="opacity: 0.6; border-radius: 20px;"></div>
+
+        <div class="col-md-8 p-lg-5 mx-auto my-5 position-relative text-white">
+            <h1 class="display-3 fw-bold">Apartment Billing System</h1>
+            <p class="lead fw-normal mb-4">Experience seamless living with our automated billing and management platform. Manage your apartment, view bills, and pay rent with ease.</p>
+            <div class="d-flex gap-3 justify-content-center lead fw-normal">
+                <a class="btn btn-primary btn-lg px-4 gap-3 rounded-pill" asp-area="Identity" asp-page="/Account/Login">Sign In</a>
+                <a class="btn btn-outline-light btn-lg px-4 rounded-pill" asp-area="Identity" asp-page="/Account/Register">Register</a>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <h2>Dashboard</h2>
+    <hr />
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary bg-gradient shadow rounded-3 border-0 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-uppercase mb-2 opacity-75"><i class="bi bi-people-fill me-2"></i>Active Tenants</h6>
+                            <h2 class="mb-0 fw-bold">@Model.ActiveTenantsCount</h2>
+                        </div>
+                        <i class="bi bi-people-fill display-4 opacity-25"></i>
+                    </div>
+                    <a asp-page="/Tenants/Index" class="card-footer bg-transparent border-0 text-white text-decoration-none p-0 mt-3 d-flex align-items-center">
+                        <small>View All</small> <i class="bi bi-arrow-right list-inline-item ms-auto"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success bg-gradient shadow rounded-3 border-0 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-uppercase mb-2 opacity-75"><i class="bi bi-cash-stack me-2"></i>Total Revenue</h6>
+                            <h3 class="mb-0 fw-bold fs-4">@CurrencyHelper.FormatRWF(Model.TotalRevenue)</h3>
+                        </div>
+                        <i class="bi bi-cash-stack display-4 opacity-25"></i>
+                    </div>
+                    <a asp-page="/Reports/MonthlyRevenue" class="card-footer bg-transparent border-0 text-white text-decoration-none p-0 mt-3 d-flex align-items-center">
+                        <small>View Report</small> <i class="bi bi-arrow-right list-inline-item ms-auto"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-danger bg-gradient shadow rounded-3 border-0 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-uppercase mb-2 opacity-75"><i class="bi bi-exclamation-triangle-fill me-2"></i>Outstanding</h6>
+                            <h3 class="mb-0 fw-bold fs-4">@CurrencyHelper.FormatRWF(Model.TotalOutstanding)</h3>
+                        </div>
+                        <i class="bi bi-exclamation-triangle-fill display-4 opacity-25"></i>
+                    </div>
+                    <a asp-page="/Reports/OutstandingPayments" class="card-footer bg-transparent border-0 text-white text-decoration-none p-0 mt-3 d-flex align-items-center">
+                        <small>View Details</small> <i class="bi bi-arrow-right list-inline-item ms-auto"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning bg-gradient shadow rounded-3 border-0 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-uppercase mb-2 opacity-75"><i class="bi bi-clock-history me-2"></i>Overdue Bills</h6>
+                            <h2 class="mb-0 fw-bold">@Model.OverdueBillsCount</h2>
+                        </div>
+                        <i class="bi bi-clock-history display-4 opacity-25"></i>
+                    </div>
+                    <a asp-page="/Bills/Overdue" class="card-footer bg-transparent border-0 text-white text-decoration-none p-0 mt-3 d-flex align-items-center">
+                        <small>View All</small> <i class="bi bi-arrow-right list-inline-item ms-auto"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 mb-4 h-100">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0 fw-bold">Recent Bills</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentBills != null && Model.RecentBills.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Tenant</th>
+                                        <th>Month</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var bill in Model.RecentBills)
+                                    {
+                                        <tr>
+                                            <td class="fw-semibold">@bill.Tenant.FullName</td>
+                                            <td>@bill.BillingMonth.ToString("MMM yyyy")</td>
+                                            <td>@CurrencyHelper.FormatRWF(bill.TotalAmount)</td>
+                                            <td>
+                                                @if (bill.IsPaid)
+                                                {
+                                                    <span class="badge rounded-pill bg-success bg-opacity-10 text-success">Paid</span>
+                                                }
+                                                else if (bill.IsOverdue)
+                                                {
+                                                    <span class="badge rounded-pill bg-danger bg-opacity-10 text-danger">Overdue</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge rounded-pill bg-warning bg-opacity-10 text-warning">Pending</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="d-grid gap-2">
+                           <a asp-page="/Bills/Index" class="btn btn-outline-primary btn-sm">View All Bills</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5 text-muted">
+                            <i class="bi bi-receipt display-4 mb-3 d-block"></i>
+                            <p>No bills found.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 mb-4 h-100">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0 fw-bold">Overdue Bills</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.OverdueBills != null && Model.OverdueBills.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Tenant</th>
+                                        <th>Month</th>
+                                        <th>Due Date</th>
+                                        <th>Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var bill in Model.OverdueBills)
+                                    {
+                                        <tr>
+                                            <td class="fw-semibold">@bill.Tenant.FullName</td>
+                                            <td>@bill.BillingMonth.ToString("MMM yyyy")</td>
+                                            <td class="text-danger">@bill.DueDate.ToString("MM/dd/yyyy")</td>
+                                            <td class="fw-bold">@CurrencyHelper.FormatRWF(bill.RemainingBalance)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                         <div class="d-grid gap-2">
+                             <a asp-page="/Bills/Overdue" class="btn btn-outline-danger btn-sm">View All Overdue</a>
+                         </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5 text-success">
+                            <i class="bi bi-check-circle display-4 mb-3 d-block"></i>
+                            <p>Great! No overdue bills.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0 fw-bold">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-page="/Tenants/Create" class="btn btn-primary">
+                            <i class="bi bi-person-plus me-1"></i>Add New Tenant
+                        </a>
+                        <a asp-page="/Bills/Generate" class="btn btn-success">
+                            <i class="bi bi-receipt me-1"></i>Generate Monthly Bills
+                        </a>
+                        <a asp-page="/Payments/Create" class="btn btn-info text-white">
+                            <i class="bi bi-cash-coin me-1"></i>Record Payment
+                        </a>
+                        <a asp-page="/Reports/MonthlyRevenue" class="btn btn-secondary">
+                            <i class="bi bi-graph-up me-1"></i>View Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,113 @@
+@page
+@model ApartmentBillingSystem.Pages.Bills.GenerateModel
+@{
+    ViewData["Title"] = "Generate Monthly Bills";
+}
+
+<h2>Generate Monthly Bills</h2>
+<hr />
+
+<form method="post">
+    <div class="row">
+        <div class="col-md-6">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="BillingMonth" class="form-label">Billing Month</label>
+                <input asp-for="BillingMonth" class="form-control" type="month" />
+                <span asp-validation-for="BillingMonth" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DaysUntilDue" class="form-label">Days Until Due Date</label>
+                <input asp-for="DaysUntilDue" class="form-control" type="number" min="1" max="30" />
+                <span asp-validation-for="DaysUntilDue" class="text-danger"></span>
+            </div>
+
+            <h4 class="mt-4">Default Charges</h4>
+            <p class="text-muted">These amounts will be applied to all active tenants. You can edit individual bills later.</p>
+
+            <div class="mb-3">
+                <label asp-for="DefaultRent" class="form-label"><i class="bi bi-house-door me-1"></i>Rent (RWF)</label>
+                <div class="input-group">
+                    <span class="input-group-text">RWF</span>
+                    <input asp-for="DefaultRent" class="form-control" type="number" step="0.01" min="0" />
+                </div>
+                <span asp-validation-for="DefaultRent" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DefaultWater" class="form-label"><i class="bi bi-droplet me-1"></i>Water (RWF)</label>
+                <div class="input-group">
+                    <span class="input-group-text">RWF</span>
+                    <input asp-for="DefaultWater" class="form-control" type="number" step="0.01" min="0" />
+                </div>
+                <span asp-validation-for="DefaultWater" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DefaultElectricity" class="form-label"><i class="bi bi-lightning-charge me-1"></i>Electricity (RWF)</label>
+                <div class="input-group">
+                    <span class="input-group-text">RWF</span>
+                    <input asp-for="DefaultElectricity" class="form-control" type="number" step="0.01" min="0" />
+                </div>
+                <span asp-validation-for="DefaultElectricity" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DefaultInternet" class="form-label"><i class="bi bi-wifi me-1"></i>Internet (RWF)</label>
+                <div class="input-group">
+                    <span class="input-group-text">RWF</span>
+                    <input asp-for="DefaultInternet" class="form-control" type="number" step="0.01" min="0" />
+                </div>
+                <span asp-validation-for="DefaultInternet" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DefaultSecurityFee" class="form-label"><i class="bi bi-shield-check me-1"></i>Security Fee (RWF)</label>
+                <div class="input-group">
+                    <span class="input-group-text">RWF</span>
+                    <input asp-for="DefaultSecurityFee" class="form-control" type="number" step="0.01" min="0" />
+                </div>
+                <span asp-validation-for="DefaultSecurityFee" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-receipt me-1"></i>Generate Bills
+                </button>
+                <a asp-page="Index" class="btn btn-secondary">
+                    <i class="bi bi-x-circle me-1"></i>Cancel
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <h4>Active Tenants</h4>
+            <p class="text-muted">Bills will be generated for the following active tenants:</p>
+            @if (Model.ActiveTenants != null && Model.ActiveTenants.Any())
+            {
+                <ul class="list-group">
+                    @foreach (var tenant in Model.ActiveTenants)
+                    {
+                        <li class="list-group-item">
+                            <strong>@tenant.FullName</strong> - Room @(tenant.RoomNumber ?? "N/A")
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <div class="alert alert-warning">
+                    No active tenants found. Please add tenants first.
+                </div>
+            }
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+
+

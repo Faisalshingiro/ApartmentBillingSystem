@@ -1,0 +1,132 @@
+@page
+@model ApartmentBillingSystem.Pages.Bills.DetailsModel
+@{
+    ViewData["Title"] = "Bill Details";
+}
+
+<h2>Bill Details</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5>Tenant: @Model.Bill.Tenant.FullName</h5>
+                <p class="mb-0">Room: @(Model.Bill.Tenant.RoomNumber ?? "N/A")</p>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Billing Month:</dt>
+                    <dd class="col-sm-8">@Model.Bill.BillingMonth.ToString("MMMM yyyy")</dd>
+
+                    <dt class="col-sm-4"><i class="bi bi-house-door me-1"></i>Rent:</dt>
+                    <dd class="col-sm-8">@CurrencyHelper.FormatRWF(Model.Bill.Rent)</dd>
+
+                    <dt class="col-sm-4"><i class="bi bi-droplet me-1"></i>Water:</dt>
+                    <dd class="col-sm-8">@CurrencyHelper.FormatRWF(Model.Bill.Water)</dd>
+
+                    <dt class="col-sm-4"><i class="bi bi-lightning-charge me-1"></i>Electricity:</dt>
+                    <dd class="col-sm-8">@CurrencyHelper.FormatRWF(Model.Bill.Electricity)</dd>
+
+                    <dt class="col-sm-4"><i class="bi bi-wifi me-1"></i>Internet:</dt>
+                    <dd class="col-sm-8">@CurrencyHelper.FormatRWF(Model.Bill.Internet)</dd>
+
+                    <dt class="col-sm-4"><i class="bi bi-shield-check me-1"></i>Security Fee:</dt>
+                    <dd class="col-sm-8">@CurrencyHelper.FormatRWF(Model.Bill.SecurityFee)</dd>
+
+                    <dt class="col-sm-4"><i class="bi bi-plus-circle me-1"></i>Other Charges:</dt>
+                    <dd class="col-sm-8">@CurrencyHelper.FormatRWF(Model.Bill.OtherCharges)</dd>
+
+                    <dt class="col-sm-4"><strong><i class="bi bi-cash-stack me-1"></i>Total Amount:</strong></dt>
+                    <dd class="col-sm-8"><strong class="text-success fs-5">@CurrencyHelper.FormatRWF(Model.Bill.TotalAmount)</strong></dd>
+
+                    <dt class="col-sm-4">Due Date:</dt>
+                    <dd class="col-sm-8">@Model.Bill.DueDate.ToString("MM/dd/yyyy")</dd>
+
+                    <dt class="col-sm-4">Status:</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.Bill.IsPaid)
+                        {
+                            <span class="badge bg-success">Paid</span>
+                        }
+                        else if (Model.Bill.IsOverdue)
+                        {
+                            <span class="badge bg-danger">Overdue</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning">Pending</span>
+                        }
+                    </dd>
+
+                    @if (!string.IsNullOrEmpty(Model.Bill.Notes))
+                    {
+                        <dt class="col-sm-4">Notes:</dt>
+                        <dd class="col-sm-8">@Model.Bill.Notes</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5>Payment Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong><i class="bi bi-receipt me-1"></i>Total Amount:</strong> @CurrencyHelper.FormatRWF(Model.Bill.TotalAmount)</p>
+                        <p><strong><i class="bi bi-check-circle me-1"></i>Total Paid:</strong> @CurrencyHelper.FormatRWF(Model.TotalPaid)</p>
+                        <p><strong><i class="bi bi-exclamation-triangle me-1"></i>Remaining Balance:</strong> 
+                            <span class="@(Model.RemainingBalance > 0 ? "text-danger fw-bold" : "text-success fw-bold")">
+                                @CurrencyHelper.FormatRWF(Model.RemainingBalance)
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <a asp-page="./Edit" asp-route-id="@Model.Bill.Id" class="btn btn-warning">Edit Bill</a>
+            <a asp-page="../Payments/Create" asp-route-billId="@Model.Bill.Id" class="btn btn-success">Record Payment</a>
+            <a asp-page="./Index" class="btn btn-secondary">Back to List</a>
+        </div>
+
+        <hr />
+
+        <h4>Payment History</h4>
+        @if (Model.Payments != null && Model.Payments.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Payment Date</th>
+                            <th>Amount</th>
+                            <th>Payment Method</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var payment in Model.Payments)
+                        {
+                            <tr>
+                                <td>@payment.PaymentDate.ToString("MM/dd/yyyy")</td>
+                                <td>@CurrencyHelper.FormatRWF(payment.Amount)</td>
+                                <td>@payment.PaymentMethod</td>
+                                <td>@(payment.Notes ?? "-")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">No payments recorded for this bill.</p>
+        }
+    </div>
+</div>
+
+

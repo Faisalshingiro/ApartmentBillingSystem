@@ -1,0 +1,75 @@
+@page
+@model ApartmentBillingSystem.Pages.Tenants.ManageBookingsModel
+@{
+    ViewData["Title"] = "Manage Tenant Bookings";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">Manage Tenant Bookings</h1>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Tenant Name</th>
+                    <th>Email</th>
+                    <th>Room Number</th>
+                    <th>Apartment ID</th>
+                    <th>Check-In</th>
+                    <th>Check-Out</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var tenant in Model.Tenants)
+                {
+                    <tr>
+                        <td>@tenant.FullName</td>
+                        <td>@tenant.Email</td>
+                        <td>@(tenant.RoomNumber ?? "N/A")</td>
+                        <td>@(tenant.ApartmentId?.ToString() ?? "None")</td>
+                        <td>@(tenant.CheckInDate?.ToShortDateString() ?? "N/A")</td>
+                        <td>@(tenant.CheckOutDate?.ToShortDateString() ?? "N/A")</td>
+                        <td>
+                            @if (tenant.IsActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
+                        </td>
+                        <td>
+                            <form method="post" asp-page-handler="ClearBooking" asp-route-id="@tenant.Id" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-warning" onclick="return confirm('Clear booking for @tenant.FullName?');">
+                                    <i class="bi bi-x-circle"></i> Clear Booking
+                                </button>
+                            </form>
+                            <form method="post" asp-page-handler="Delete" asp-route-id="@tenant.Id" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete tenant @tenant.FullName? This will also delete all bills!');">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Tenants.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">No tenants found.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

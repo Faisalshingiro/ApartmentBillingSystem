@@ -1,0 +1,142 @@
+@page
+@model ApartmentBillingSystem.Pages.Bills.EditModel
+@{
+    ViewData["Title"] = "Edit Bill";
+}
+
+<h2>Edit Bill</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Bill.Id" />
+            <input type="hidden" asp-for="Bill.TenantId" />
+            <input type="hidden" asp-for="Bill.BillingMonth" />
+            <input type="hidden" asp-for="Bill.CreatedDate" />
+            <input type="hidden" asp-for="Bill.PaymentStatus" />
+            <input type="hidden" asp-for="Bill.IsPaid" />
+            <input type="hidden" asp-for="Bill.PaymentDate" />
+
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5>Tenant: @(Model.Bill.Tenant?.FullName ?? "Unknown")</h5>
+                    <p class="mb-0">Billing Month: @Model.Bill.BillingMonth.ToString("MMMM yyyy")</p>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Bill.Rent" class="form-label"><i class="bi bi-house-door me-1"></i>Rent (RWF)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">RWF</span>
+                                <input asp-for="Bill.Rent" class="form-control" type="number" step="0.01" min="0" />
+                            </div>
+                            <span asp-validation-for="Bill.Rent" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Bill.Water" class="form-label"><i class="bi bi-droplet me-1"></i>Water (RWF)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">RWF</span>
+                                <input asp-for="Bill.Water" class="form-control" type="number" step="0.01" min="0" />
+                            </div>
+                            <span asp-validation-for="Bill.Water" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Bill.Electricity" class="form-label"><i class="bi bi-lightning-charge me-1"></i>Electricity (RWF)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">RWF</span>
+                                <input asp-for="Bill.Electricity" class="form-control" type="number" step="0.01" min="0" />
+                            </div>
+                            <span asp-validation-for="Bill.Electricity" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Bill.Internet" class="form-label"><i class="bi bi-wifi me-1"></i>Internet (RWF)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">RWF</span>
+                                <input asp-for="Bill.Internet" class="form-control" type="number" step="0.01" min="0" />
+                            </div>
+                            <span asp-validation-for="Bill.Internet" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Bill.SecurityFee" class="form-label"><i class="bi bi-shield-check me-1"></i>Security Fee (RWF)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">RWF</span>
+                                <input asp-for="Bill.SecurityFee" class="form-control" type="number" step="0.01" min="0" />
+                            </div>
+                            <span asp-validation-for="Bill.SecurityFee" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Bill.OtherCharges" class="form-label"><i class="bi bi-plus-circle me-1"></i>Other Charges (RWF)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">RWF</span>
+                                <input asp-for="Bill.OtherCharges" class="form-control" type="number" step="0.01" min="0" />
+                            </div>
+                            <span asp-validation-for="Bill.OtherCharges" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Bill.DueDate" class="form-label"></label>
+                            <input asp-for="Bill.DueDate" class="form-control" type="date" />
+                            <span asp-validation-for="Bill.DueDate" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-12 mb-3">
+                            <label asp-for="Bill.Notes" class="form-label"></label>
+                            <textarea asp-for="Bill.Notes" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Bill.Notes" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-info shadow-sm">
+                <strong><i class="bi bi-cash-stack me-1"></i>Total Amount: <span id="totalAmount" class="text-success fs-5">@CurrencyHelper.FormatRWF(Model.Bill.TotalAmount)</span></strong>
+            </div>
+
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i>Save Changes
+                </button>
+                <a asp-page="./Index" class="btn btn-secondary">
+                    <i class="bi bi-x-circle me-1"></i>Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        // Auto-calculate total when charges change
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input[type="number"]');
+            inputs.forEach(input => {
+                input.addEventListener('input', calculateTotal);
+            });
+            
+            // Calculate total on page load to show initial value
+            calculateTotal();
+        });
+
+        function calculateTotal() {
+            const rent = parseFloat(document.querySelector('[name="Bill.Rent"]').value) || 0;
+            const water = parseFloat(document.querySelector('[name="Bill.Water"]').value) || 0;
+            const electricity = parseFloat(document.querySelector('[name="Bill.Electricity"]').value) || 0;
+            const internet = parseFloat(document.querySelector('[name="Bill.Internet"]').value) || 0;
+            const securityFee = parseFloat(document.querySelector('[name="Bill.SecurityFee"]').value) || 0;
+            const otherCharges = parseFloat(document.querySelector('[name="Bill.OtherCharges"]').value) || 0;
+            
+            const total = rent + water + electricity + internet + securityFee + otherCharges;
+            document.getElementById('totalAmount').textContent = 'RWF ' + total.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+    </script>
+}
+
+

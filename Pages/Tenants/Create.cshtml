@@ -1,0 +1,57 @@
+@page
+@model ApartmentBillingSystem.Pages.Tenants.CreateModel
+@{
+    ViewData["Title"] = "Add New Tenant";
+}
+
+<h2>Add New Tenant</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            
+            <div class="mb-3">
+                <label asp-for="Tenant.FullName" class="form-label"></label>
+                <input asp-for="Tenant.FullName" class="form-control" />
+                <span asp-validation-for="Tenant.FullName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Tenant.Email" class="form-label"></label>
+                <input asp-for="Tenant.Email" class="form-control" type="email" />
+                <span asp-validation-for="Tenant.Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Tenant.PhoneNumber" class="form-label"></label>
+                <input asp-for="Tenant.PhoneNumber" class="form-control" />
+                <span asp-validation-for="Tenant.PhoneNumber" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Tenant.RoomNumber" class="form-label"></label>
+                <input asp-for="Tenant.RoomNumber" class="form-control" />
+                <span asp-validation-for="Tenant.RoomNumber" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Tenant.CheckInDate" class="form-label"></label>
+                <input asp-for="Tenant.CheckInDate" class="form-control" type="date" />
+                <span asp-validation-for="Tenant.CheckInDate" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <input type="submit" value="Create" class="btn btn-primary" />
+                <a asp-page="Index" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+
+

@@ -1,0 +1,139 @@
+@page "{id:int}"
+@model ApartmentBillingSystem.Pages.Receipts.ViewReceiptModel
+@{
+    ViewData["Title"] = "Payment Receipt";
+}
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">Payment Receipt</h4>
+                <div class="btn-group">
+                    <a asp-page-handler="DownloadPdf" asp-route-id="@Model.Payment.Id" class="btn btn-light btn-sm">
+                        <i class="fas fa-download me-1"></i> Download PDF
+                    </a>
+                    <button onclick="window.print()" class="btn btn-light btn-sm ms-2">
+                        <i class="fas fa-print me-1"></i> Print
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body" id="receipt">
+            <div class="text-center mb-4">
+                <h2 class="text-primary">APARTMENT BILLING SYSTEM</h2>
+                <p class="text-muted">123 Apartment Complex, City, Country</p>
+                <h3 class="mt-4">PAYMENT RECEIPT</h3>
+                <p class="text-muted">Receipt #@Model.ReceiptNumber</p>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h5>Tenant Information</h5>
+                    <p><strong>Received From:</strong> @Model.Payment.Tenant?.FullName</p>
+                    <p><strong>Apartment:</strong> @Model.Payment.Bill?.Tenant?.RoomNumber</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <h5>Payment Details</h5>
+                    <p class="mb-1"><strong>Date:</strong> @Model.Payment.PaymentDate.ToString("dd MMMM yyyy")</p>
+                    <p class="mb-1"><strong>Receipt #:</strong> @Model.ReceiptNumber</p>
+                    <p class="mb-1"><strong>Payment Method:</strong> @Model.Payment.PaymentMethod</p>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Description</th>
+                            <th class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Payment for @Model.Payment.Bill?.BillingMonth.ToString("MMMM yyyy")</td>
+                            <td class="text-end">@Model.Payment.Amount.ToString("C2")</td>
+                        </tr>
+                        <tr>
+                            <td class="text-end fw-bold">Total Paid:</td>
+                            <td class="text-end fw-bold">@Model.Payment.Amount.ToString("C2")</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-4">
+                <p class="mb-1"><strong>Payment Status:</strong> <span class="badge bg-success">Paid</span></p>
+                <p class="mb-1"><strong>Billing Period:</strong> @Model.Payment.Bill?.BillingMonth.ToString("MMMM yyyy")</p>
+                <p class="mb-1"><strong>Transaction ID:</strong> @Model.Payment.Id</p>
+                <p class="mb-1"><strong>Payment Date:</strong> @Model.Payment.PaymentDate.ToString("dd MMMM yyyy HH:mm")</p>
+                @if (!string.IsNullOrEmpty(Model.Payment.Notes))
+                {
+                    <p class="mb-1"><strong>Notes:</strong> @Model.Payment.Notes</p>
+                }
+                <p class="mb-1"><strong>Received By:</strong> Apartment Billing System</p>
+            </div>
+
+            <div class="mt-5 pt-4 border-top text-muted text-center">
+                <p class="mb-0">Thank you for your payment!</p>
+                <p class="small">This is an electronic receipt. No signature is required.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-4">
+        <a asp-page="/Portal/Payments" class="btn btn-primary">
+            <i class="fas fa-arrow-left me-1"></i> Back to Payments
+        </a>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        @@media print {
+            body * {
+                visibility: hidden;
+            }
+
+            #receipt, #receipt * {
+                visibility: visible;
+            }
+
+            #receipt {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+
+            .btn {
+                display: none !important;
+            }
+        }
+
+        /* Ensure proper printing of background colors */
+        @@media print {
+            .bg-primary {
+                background-color: #0d6efd !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .table-light {
+                --bs-table-bg: #f8f9fa !important;
+            }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        // Disable print button if JavaScript is disabled
+        document.addEventListener('DOMContentLoaded', function() {
+            const printButton = document.querySelector('button[onclick="window.print()"]');
+            if (printButton) {
+                printButton.style.display = 'inline-block';
+            }
+        });
+    </script>
+}
