@@ -100,7 +100,7 @@
                     <div class="row align-items-center">
                         <div class="col-8">
                             <h6 class="text-uppercase text-muted mb-2">Total Billed</h6>
-                            <h2 class="mb-0">@Model.TotalBilled.ToString("C2")</h2>
+                            <h2 class="mb-0">RWF @Model.TotalBilled.ToString("N2")</h2>
                             <p class="mb-0 text-muted">
                                 <span class="text-success fw-bold">+2.8%</span> vs last month
                             </p>
@@ -120,7 +120,7 @@
                     <div class="row align-items-center">
                         <div class="col-8">
                             <h6 class="text-uppercase text-muted mb-2">Total Collected</h6>
-                            <h2 class="mb-0">@Model.TotalPaid.ToString("C2")</h2>
+                            <h2 class="mb-0">RWF @Model.TotalPaid.ToString("N2")</h2>
                             <p class="mb-0 text-muted">
                                 <span class="text-success fw-bold">+5.2%</span> collection rate
                             </p>
@@ -141,7 +141,7 @@
                         <div class="col-8">
                             <h6 class="text-uppercase text-muted mb-2">Outstanding</h6>
                             <h2 class="mb-0 @(Model.TotalOutstanding > 0 ? "text-danger" : "text-success")">
-                                @Model.TotalOutstanding.ToString("C2")
+                                RWF @Model.TotalOutstanding.ToString("N2")
                             </h2>
                             <p class="mb-0 text-muted">
                                 <span class="fw-bold">@Model.OutstandingPercentage.ToString("P1")</span> of total billed
@@ -271,10 +271,10 @@
                                 </div>
                             </td>
                             <td class="text-center">@item.BillCount</td>
-                            <td class="text-end fw-bold">@item.TotalBilled.ToString("C2")</td>
-                            <td class="text-end">@item.TotalPaid.ToString("C2")</td>
+                            <td class="text-end fw-bold">RWF @item.TotalBilled.ToString("N2")</td>
+                            <td class="text-end">RWF @item.TotalPaid.ToString("N2")</td>
                             <td class="text-end @(item.Outstanding > 0 ? "text-danger" : "text-success") fw-bold">
-                                @item.Outstanding.ToString("C2")
+                                RWF @item.Outstanding.ToString("N2")
                             </td>
                             <td class="text-center">
                                 <span class="badge bg-@(statusClass == "success" ? "success" : statusClass == "warning" ? "warning" : "danger")">
@@ -300,10 +300,10 @@
                     <tr>
                         <th>Total</th>
                         <th class="text-center">@Model.RevenueData.Sum(x => x.BillCount)</th>
-                        <th class="text-end">@Model.TotalBilled.ToString("C2")</th>
-                        <th class="text-end">@Model.TotalPaid.ToString("C2")</th>
+                        <th class="text-end">RWF @Model.TotalBilled.ToString("N2")</th>
+                        <th class="text-end">RWF @Model.TotalPaid.ToString("N2")</th>
                         <th class="text-end @(Model.TotalOutstanding > 0 ? "text-danger" : "text-success")">
-                            @Model.TotalOutstanding.ToString("C2")
+                            RWF @Model.TotalOutstanding.ToString("N2")
                         </th>
                         <th colspan="2"></th>
                     </tr>

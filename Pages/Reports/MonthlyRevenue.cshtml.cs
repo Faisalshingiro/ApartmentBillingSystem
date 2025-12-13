@@ -167,8 +167,6 @@ namespace ApartmentBillingSystem.Pages.Reports
                     column.Item().Text(DateTime.Now.ToString("MMMM dd, yyyy"))
                         .FontSize(10).FontColor(Colors.Grey.Medium);
                 });
-
-                row.ConstantColumn(100).Height(50).Image("wwwroot/images/logo.png");
             });
         }
 
@@ -187,7 +185,7 @@ namespace ApartmentBillingSystem.Pages.Reports
                     row.RelativeColumn().Background("#e9f7fe").Padding(10).Column(col =>
                     {
                         col.Item().Text("TOTAL BILLED").FontSize(10).Bold().FontColor(Colors.Blue.Medium);
-                        col.Item().Text(TotalBilled.ToString("C")).FontSize(16).Bold();
+                        col.Item().Text($"RWF {TotalBilled:N2}").FontSize(16).Bold();
                         col.Item().Text($"{RevenueData.Sum(x => x.BillCount)} bills").FontSize(10).FontColor(Colors.Grey.Medium);
                     });
 
@@ -195,7 +193,7 @@ namespace ApartmentBillingSystem.Pages.Reports
                     row.RelativeColumn().Background("#e8f5e9").Padding(10).Column(col =>
                     {
                         col.Item().Text("TOTAL COLLECTED").FontSize(10).Bold().FontColor(Colors.Green.Darken3);
-                        col.Item().Text(TotalPaid.ToString("C")).FontSize(16).Bold();
+                        col.Item().Text($"RWF {TotalPaid:N2}").FontSize(16).Bold();
                         col.Item().Text($"{PaidPercentage:P1} collection rate").FontSize(10).FontColor(Colors.Grey.Medium);
                     });
 
@@ -203,7 +201,7 @@ namespace ApartmentBillingSystem.Pages.Reports
                     row.RelativeColumn().Background("#fff3e0").Padding(10).Column(col =>
                     {
                         col.Item().Text("OUTSTANDING").FontSize(10).Bold().FontColor(Colors.Orange.Darken3);
-                        col.Item().Text(TotalOutstanding.ToString("C")).FontSize(16).Bold();
+                        col.Item().Text($"RWF {TotalOutstanding:N2}").FontSize(16).Bold();
                         col.Item().Text($"{OutstandingPercentage:P1} of total billed").FontSize(10).FontColor(Colors.Grey.Medium);
                     });
 
@@ -211,7 +209,7 @@ namespace ApartmentBillingSystem.Pages.Reports
                     row.RelativeColumn().Background("#ffebee").Padding(10).Column(col =>
                     {
                         col.Item().Text("OVERDUE").FontSize(10).Bold().FontColor(Colors.Red.Darken3);
-                        col.Item().Text(OverdueAmount.ToString("C")).FontSize(16).Bold();
+                        col.Item().Text($"RWF {OverdueAmount:N2}").FontSize(16).Bold();
                         col.Item().Text($"{RevenueData.Sum(x => x.OverdueCount)} bills").FontSize(10).FontColor(Colors.Grey.Medium);
                     });
                 });
@@ -246,16 +244,16 @@ namespace ApartmentBillingSystem.Pages.Reports
                     {
                         table.Cell().Element(CellStyle).Text(item.Month);
                         table.Cell().Element(CellStyle).Text(item.BillCount.ToString());
-                        table.Cell().Element(CellStyle).AlignRight().Text(item.TotalBilled.ToString("C"));
-                        table.Cell().Element(CellStyle).AlignRight().Text(item.TotalPaid.ToString("C"));
-                        table.Cell().Element(CellStyle).AlignRight().Text(item.Outstanding.ToString("C"));
+                        table.Cell().Element(CellStyle).AlignRight().Text($"RWF {item.TotalBilled:N2}");
+                        table.Cell().Element(CellStyle).AlignRight().Text($"RWF {item.TotalPaid:N2}");
+                        table.Cell().Element(CellStyle).AlignRight().Text($"RWF {item.Outstanding:N2}");
                     }
 
                     // Total
                     table.Cell().ColumnSpan(2).Element(CellFooterStyle).Text("TOTAL").SemiBold();
-                    table.Cell().Element(CellFooterStyle).AlignRight().Text(TotalBilled.ToString("C")).SemiBold();
-                    table.Cell().Element(CellFooterStyle).AlignRight().Text(TotalPaid.ToString("C")).SemiBold();
-                    table.Cell().Element(CellFooterStyle).AlignRight().Text(TotalOutstanding.ToString("C")).SemiBold();
+                    table.Cell().Element(CellFooterStyle).AlignRight().Text($"RWF {TotalBilled:N2}").SemiBold();
+                    table.Cell().Element(CellFooterStyle).AlignRight().Text($"RWF {TotalPaid:N2}").SemiBold();
+                    table.Cell().Element(CellFooterStyle).AlignRight().Text($"RWF {TotalOutstanding:N2}").SemiBold();
                 });
 
                 // Add a notes section with proper padding
