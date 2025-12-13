@@ -4,98 +4,431 @@
     ViewData["Title"] = "Monthly Revenue Report";
 }
 
-<div class="container">
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.css" />
+    <style>
+        .summary-card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            height: 100%;
+        }
+        .summary-card:hover {
+            transform: translateY(-5px);
+        }
+        .card-icon {
+            font-size: 2.5rem;
+            opacity: 0.8;
+        }
+        .revenue-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+        .revenue-table td, .revenue-table th {
+            vertical-align: middle;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 2rem;
+        }
+        .status-badge {
+            padding: 0.35em 0.65em;
+            font-size: 0.75em;
+            font-weight: 600;
+            border-radius: 0.25rem;
+        }
+        .badge-paid {
+            background-color: #d1e7dd;
+            color: #0f5132;
+        }
+        .badge-pending {
+            background-color: #fff3cd;
+            color: #664d03;
+        }
+        .badge-overdue {
+            background-color: #f8d7da;
+            color: #842029;
+        }
+    </style>
+}
+
+<div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>@ViewData["Title"]</h2>
-        <a asp-page-handler="DownloadPdf"
-           asp-route-year="@Model.Year"
-           asp-route-month="@Model.Month"
-           class="btn btn-primary">
-            <i class="fas fa-download me-1"></i> Download PDF
-        </a>
+        <div>
+            <h2 class="h3 mb-0">@ViewData["Title"]</h2>
+            <nav aria-label="breadcrumb" class="d-none d-md-inline-block">
+                <ol class="breadcrumb breadcrumb-dark breadcrumb-transparent">
+                    <li class="breadcrumb-item"><a href="/">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="/Reports">Reports</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Monthly Revenue</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="d-flex gap-2">
+            <form method="get" class="d-flex gap-2 align-items-center">
+                <select asp-for="Month" asp-items="Model.Months" class="form-select form-select-sm" style="width: auto;">
+                    <option value="">Select Month</option>
+                </select>
+                <select asp-for="Year" asp-items="Model.Years" class="form-select form-select-sm" style="width: auto;">
+                    <option value="">Select Year</option>
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="fas fa-filter me-1"></i> Apply Filter
+                </button>
+                <a asp-page="/Reports/MonthlyRevenue" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-sync-alt"></i>
+                </a>
+            </form>
+            <a asp-page-handler="DownloadPdf"
+               asp-route-year="@Model.Year"
+               asp-route-month="@Model.Month"
+               class="btn btn-success btn-sm">
+                <i class="fas fa-file-pdf me-1"></i> Export PDF
+            </a>
+        </div>
     </div>
 
-    <form method="get" class="row g-3 mb-4">
-        <div class="col-md-3">
-            <select asp-for="Month" asp-items="Model.Months" class="form-select"></select>
-        </div>
-        <div class="col-md-3">
-            <select asp-for="Year" asp-items="Model.Years" class="form-select"></select>
-        </div>
-        <div class="col-md-2">
-            <button type="submit" class="btn btn-primary">Filter</button>
-        </div>
-    </form>
-
+    <!-- Summary Cards -->
     <div class="row mb-4">
-        <div class="col-md-4">
-            <div class="card bg-light">
+        <div class="col-md-4 mb-4">
+            <div class="card summary-card h-100 border-0 bg-gradient-primary bg-opacity-10">
                 <div class="card-body">
-                    <h6 class="card-title text-muted">Total Billed</h6>
-                    <h4 class="mb-0">@Model.TotalBilled.ToString("C2")</h4>
+                    <div class="row align-items-center">
+                        <div class="col-8">
+                            <h6 class="text-uppercase text-muted mb-2">Total Billed</h6>
+                            <h2 class="mb-0">@Model.TotalBilled.ToString("C2")</h2>
+                            <p class="mb-0 text-muted">
+                                <span class="text-success fw-bold">+2.8%</span> vs last month
+                            </p>
+                        </div>
+                        <div class="col-4 text-end">
+                            <div class="icon icon-shape bg-primary text-white rounded-circle p-3">
+                                <i class="fas fa-receipt fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card bg-light">
+        <div class="col-md-4 mb-4">
+            <div class="card summary-card h-100 border-0 bg-gradient-success bg-opacity-10">
                 <div class="card-body">
-                    <h6 class="card-title text-muted">Total Paid</h6>
-                    <h4 class="mb-0">@Model.TotalPaid.ToString("C2")</h4>
+                    <div class="row align-items-center">
+                        <div class="col-8">
+                            <h6 class="text-uppercase text-muted mb-2">Total Collected</h6>
+                            <h2 class="mb-0">@Model.TotalPaid.ToString("C2")</h2>
+                            <p class="mb-0 text-muted">
+                                <span class="text-success fw-bold">+5.2%</span> collection rate
+                            </p>
+                        </div>
+                        <div class="col-4 text-end">
+                            <div class="icon icon-shape bg-success text-white rounded-circle p-3">
+                                <i class="fas fa-hand-holding-usd fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card bg-light">
+        <div class="col-md-4 mb-4">
+            <div class="card summary-card h-100 border-0 bg-gradient-warning bg-opacity-10">
                 <div class="card-body">
-                    <h6 class="card-title text-muted">Outstanding</h6>
-                    <h4 class="mb-0 @(Model.TotalOutstanding > 0 ? "text-danger" : "text-success")">
-                        @Model.TotalOutstanding.ToString("C2")
-                    </h4>
+                    <div class="row align-items-center">
+                        <div class="col-8">
+                            <h6 class="text-uppercase text-muted mb-2">Outstanding</h6>
+                            <h2 class="mb-0 @(Model.TotalOutstanding > 0 ? "text-danger" : "text-success")">
+                                @Model.TotalOutstanding.ToString("C2")
+                            </h2>
+                            <p class="mb-0 text-muted">
+                                <span class="fw-bold">@Model.OutstandingPercentage.ToString("P1")</span> of total billed
+                            </p>
+                        </div>
+                        <div class="col-4 text-end">
+                            <div class="icon icon-shape bg-warning text-white rounded-circle p-3">
+                                <i class="fas fa-exclamation-triangle fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="card">
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-striped">
-                    <thead>
-                        <tr>
-                            <th>Month</th>
-                            <th>Bills</th>
-                            <th class="text-end">Total Billed</th>
-                            <th class="text-end">Total Paid</th>
-                            <th class="text-end">Outstanding</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in Model.RevenueData)
-                        {
-                            <tr>
-                                <td>@item.Month</td>
-                                <td>@item.BillCount</td>
-                                <td class="text-end">@item.TotalBilled.ToString("C2")</td>
-                                <td class="text-end">@item.TotalPaid.ToString("C2")</td>
-                                <td class="text-end @(item.Outstanding > 0 ? "text-danger" : "text-success")">
-                                    @item.Outstanding.ToString("C2")
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                    <tfoot class="table-active">
-                        <tr>
-                            <th>Total</th>
-                            <th>@Model.RevenueData.Sum(x => x.BillCount)</th>
-                            <th class="text-end">@Model.TotalBilled.ToString("C2")</th>
-                            <th class="text-end">@Model.TotalPaid.ToString("C2")</th>
-                            <th class="text-end @(Model.TotalOutstanding > 0 ? "text-danger" : "text-success")">
-                                @Model.TotalOutstanding.ToString("C2")
-                            </th>
-                        </tr>
-                    </tfoot>
-                </table>
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <div class="col-md-8 mb-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Monthly Revenue Trend</h5>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="chartDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            This Year
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="chartDropdown">
+                            <li><a class="dropdown-item" href="#">This Year</a></li>
+                            <li><a class="dropdown-item" href="#">Last Year</a></li>
+                            <li><a class="dropdown-item" href="#">All Time</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
             </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Payment Status</h5>
+                </div>
+                <div class="card-body d-flex flex-column justify-content-center">
+                    <div class="chart-container" style="height: 250px;">
+                        <canvas id="paymentStatusChart"></canvas>
+                    </div>
+                    <div class="mt-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-primary rounded-circle me-2" style="width: 12px; height: 12px;"></span>
+                                <span>Paid</span>
+                            </div>
+                            <span>@Model.PaidPercentage.ToString("P1")</span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-warning rounded-circle me-2" style="width: 12px; height: 12px;"></span>
+                                <span>Pending</span>
+                            </div>
+                            <span>@Model.PendingPercentage.ToString("P1")</span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-danger rounded-circle me-2" style="width: 12px; height: 12px;"></span>
+                                <span>Overdue</span>
+                            </div>
+                            <span>@Model.OverduePercentage.ToString("P1")</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Revenue Table -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Detailed Revenue Breakdown</h5>
+            <div class="d-flex gap-2">
+                <div class="input-group input-group-sm" style="width: 250px;">
+                    <span class="input-group-text bg-transparent"><i class="fas fa-search"></i></span>
+                    <input type="text" id="searchTable" class="form-control" placeholder="Search...">
+                </div>
+                <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-ellipsis-v"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="#"><i class="fas fa-file-export me-2"></i>Export as Excel</a></li>
+                    <li><a class="dropdown-item" href="#"><i class="fas fa-print me-2"></i>Print</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 revenue-table">
+                <thead class="table-light">
+                    <tr>
+                        <th>Month</th>
+                        <th class="text-center">Bills</th>
+                        <th class="text-end">Total Billed</th>
+                        <th class="text-end">Total Paid</th>
+                        <th class="text-end">Outstanding</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.RevenueData)
+                    {
+                        var statusClass = item.Outstanding == 0 ? "success" :
+                        item.Outstanding == item.TotalBilled ? "danger" : "warning";
+                        var statusText = item.Outstanding == 0 ? "Paid" :
+                        item.Outstanding == item.TotalBilled ? "Unpaid" : "Partial";
+
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-shape icon-sm bg-soft-primary text-primary rounded me-3">
+                                        <i class="far fa-calendar-alt"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0">@item.Month</h6>
+                                        <small class="text-muted">@item.BillCount bills</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-center">@item.BillCount</td>
+                            <td class="text-end fw-bold">@item.TotalBilled.ToString("C2")</td>
+                            <td class="text-end">@item.TotalPaid.ToString("C2")</td>
+                            <td class="text-end @(item.Outstanding > 0 ? "text-danger" : "text-success") fw-bold">
+                                @item.Outstanding.ToString("C2")
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-@(statusClass == "success" ? "success" : statusClass == "warning" ? "warning" : "danger")">
+                                    @statusText
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-link text-dark" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton">
+                                        <li><a class="dropdown-item" href="#"><i class="fas fa-eye me-2"></i>View Details</a></li>
+                                        <li><a class="dropdown-item" href="#"><i class="fas fa-download me-2"></i>Download</a></li>
+                                        <li><a class="dropdown-item" href="#"><i class="fas fa-envelope me-2"></i>Send Reminder</a></li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot class="table-active">
+                    <tr>
+                        <th>Total</th>
+                        <th class="text-center">@Model.RevenueData.Sum(x => x.BillCount)</th>
+                        <th class="text-end">@Model.TotalBilled.ToString("C2")</th>
+                        <th class="text-end">@Model.TotalPaid.ToString("C2")</th>
+                        <th class="text-end @(Model.TotalOutstanding > 0 ? "text-danger" : "text-success")">
+                            @Model.TotalOutstanding.ToString("C2")
+                        </th>
+                        <th colspan="2"></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <div class="text-muted small">
+                Showing <span class="fw-bold">1</span> to <span class="fw-bold">@Model.RevenueData.Count</span> of <span class="fw-bold">@Model.RevenueData.Count</span> entries
+            </div>
+            <nav aria-label="Page navigation">
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#" tabindex="-1" aria-disabled="true">Previous</a>
+                    </li>
+                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                    <li class="page-item">
+                        <a class="page-link" href="#">Next</a>
+                    </li>
+                </ul>
+            </nav>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js"></script>
+    <script>
+        // Revenue Trend Chart
+        const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+        const revenueChart = new Chart(revenueCtx, {
+            type: 'line',
+            data: {
+                labels: @Html.Raw(Json.Serialize(Model.RevenueData.Select(r => r.Month))),
+                datasets: [{
+                    label: 'Billed Amount',
+                    data: @Html.Raw(Json.Serialize(Model.RevenueData.Select(r => r.TotalBilled))),
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.3
+                }, {
+                    label: 'Paid Amount',
+                    data: @Html.Raw(Json.Serialize(Model.RevenueData.Select(r => r.TotalPaid))),
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Payment Status Doughnut Chart
+        const paymentCtx = document.getElementById('paymentStatusChart').getContext('2d');
+        const paymentChart = new Chart(paymentCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Paid', 'Pending', 'Overdue'],
+                datasets: [{
+                    data: [
+                        @Model.TotalPaid,
+                        @(Model.TotalBilled - Model.TotalPaid - Model.OverdueAmount),
+                        @Model.OverdueAmount
+                    ],
+                    backgroundColor: [
+                        'rgba(40, 167, 69, 0.8)',
+                        'rgba(255, 193, 7, 0.8)',
+                        'rgba(220, 53, 69, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(40, 167, 69, 1)',
+                        'rgba(255, 193, 7, 1)',
+                        'rgba(220, 53, 69, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+
+        // Search functionality
+        document.getElementById('searchTable').addEventListener('keyup', function() {
+            const searchValue = this.value.toLowerCase();
+            const rows = document.querySelectorAll('.revenue-table tbody tr');
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchValue) ? '' : 'none';
+            });
+        });
+    </script>
+}

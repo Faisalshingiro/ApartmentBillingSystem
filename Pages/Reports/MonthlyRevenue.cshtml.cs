@@ -1,4 +1,3 @@
-// Pages/Reports/MonthlyRevenue.cshtml.cs
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -32,7 +31,7 @@ namespace ApartmentBillingSystem.Pages.Reports
 
             // Initialize years (current year and 5 years back)
             var currentYear = DateTime.Now.Year;
-            for (int year = currentYear - 5; year <= currentYear; year++)
+            for (int year = currentYear - 5; year <= currentYear + 1; year++)
             {
                 Years.Add(new SelectListItem
                 {
@@ -52,10 +51,17 @@ namespace ApartmentBillingSystem.Pages.Reports
         public List<SelectListItem> Months { get; } = new();
         public List<SelectListItem> Years { get; } = new();
 
-        // Add these properties
+        // Summary properties
         public decimal TotalBilled => RevenueData.Sum(x => x.TotalBilled);
         public decimal TotalPaid => RevenueData.Sum(x => x.TotalPaid);
         public decimal TotalOutstanding => TotalBilled - TotalPaid;
+        public decimal OverdueAmount => RevenueData.Sum(x => x.OverdueAmount);
+
+        // Percentage calculations
+        public decimal PaidPercentage => TotalBilled > 0 ? TotalPaid / TotalBilled : 0;
+        public decimal PendingPercentage => TotalBilled > 0 ? (TotalBilled - TotalPaid - OverdueAmount) / TotalBilled : 0;
+        public decimal OverduePercentage => TotalBilled > 0 ? OverdueAmount / TotalBilled : 0;
+        public decimal OutstandingPercentage => TotalBilled > 0 ? TotalOutstanding / TotalBilled : 0;
 
         public class MonthlyRevenueData
         {
@@ -64,6 +70,8 @@ namespace ApartmentBillingSystem.Pages.Reports
             public decimal TotalBilled { get; set; }
             public decimal TotalPaid { get; set; }
             public decimal Outstanding => TotalBilled - TotalPaid;
+            public decimal OverdueAmount { get; set; }
+            public int OverdueCount { get; set; }
         }
 
         public async Task OnGetAsync()
@@ -73,27 +81,58 @@ namespace ApartmentBillingSystem.Pages.Reports
 
             // Get all bills for the selected month
             var bills = await _context.Bills
-                .Where(b => b.BillingMonth.Year == Year && b.BillingMonth.Month == Month)
+                .Where(b => b.BillingMonth.Year == Year && (Month == 0 || b.BillingMonth.Month == Month))
                 .Include(b => b.Payments)
                 .ToListAsync();
 
-            // Group by month and calculate totals
-            RevenueData = bills
-                .GroupBy(b => new { b.BillingMonth.Year, b.BillingMonth.Month })
-                .Select(g => new MonthlyRevenueData
-                {
-                    Month = new DateTime(g.Key.Year, g.Key.Month, 1).ToString("MMMM yyyy"),
-                    BillCount = g.Count(),
-                    TotalBilled = g.Sum(b => b.TotalAmount),
-                    TotalPaid = g.Sum(b => b.Payments.Sum(p => p.Amount))
-                })
-                .OrderBy(x => x.Month)
-                .ToList();
+            // If no month is selected, group by month
+            if (Month == 0)
+            {
+                RevenueData = bills
+                    .GroupBy(b => new { b.BillingMonth.Year, b.BillingMonth.Month })
+                    .Select(g => new MonthlyRevenueData
+                    {
+                        Month = new DateTime(g.Key.Year, g.Key.Month, 1).ToString("MMMM yyyy"),
+                        BillCount = g.Count(),
+                        TotalBilled = g.Sum(b => b.TotalAmount),
+                        TotalPaid = g.Sum(b => b.Payments.Sum(p => p.Amount)),
+                        OverdueAmount = g.Sum(b => b.IsOverdue ? b.RemainingBalance : 0),
+                        OverdueCount = g.Count(b => b.IsOverdue)
+                    })
+                    .OrderBy(x => x.Month)
+                    .ToList();
+            }
+            else
+            {
+                // For a specific month, show weekly breakdown
+                var weeksInMonth = (int)Math.Ceiling((endDate - startDate).TotalDays / 7);
+
+                RevenueData = Enumerable.Range(0, weeksInMonth)
+                    .Select(week =>
+                    {
+                        var weekStart = startDate.AddDays(week * 7);
+                        var weekEnd = weekStart.AddDays(7) > endDate ? endDate : weekStart.AddDays(6);
+                        var weekBills = bills
+                            .Where(b => b.BillingMonth >= weekStart && b.BillingMonth <= weekEnd)
+                            .ToList();
+
+                        return new MonthlyRevenueData
+                        {
+                            Month = $"{weekStart:MMM dd} - {weekEnd:MMM dd, yyyy}",
+                            BillCount = weekBills.Count,
+                            TotalBilled = weekBills.Sum(b => b.TotalAmount),
+                            TotalPaid = weekBills.Sum(b => b.Payments.Sum(p => p.Amount)),
+                            OverdueAmount = weekBills.Sum(b => b.IsOverdue ? b.RemainingBalance : 0),
+                            OverdueCount = weekBills.Count(b => b.IsOverdue)
+                        };
+                    })
+                    .ToList();
+            }
         }
 
         public async Task<IActionResult> OnGetDownloadPdf()
         {
-            await OnGetAsync(); // Load the data first
+            await OnGetAsync();
 
             var document = Document.Create(container =>
             {
@@ -125,7 +164,11 @@ namespace ApartmentBillingSystem.Pages.Reports
                         .FontSize(20).Bold().FontColor(Colors.Blue.Medium);
                     column.Item().Text($"{CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(Month)} {Year}")
                         .FontSize(14).SemiBold();
+                    column.Item().Text(DateTime.Now.ToString("MMMM dd, yyyy"))
+                        .FontSize(10).FontColor(Colors.Grey.Medium);
                 });
+
+                row.ConstantColumn(100).Height(50).Image("wwwroot/images/logo.png");
             });
         }
 
@@ -133,29 +176,48 @@ namespace ApartmentBillingSystem.Pages.Reports
         {
             container.PaddingVertical(10).Column(column =>
             {
-                column.Spacing(5);
+                column.Spacing(10);
 
-                // Summary
+                // Summary Section
                 column.Item().Row(row =>
                 {
-                    row.RelativeColumn().Column(col =>
+                    row.Spacing(10);
+
+                    // Total Billed
+                    row.RelativeColumn().Background("#e9f7fe").Padding(10).Column(col =>
                     {
-                        col.Item().Text("Total Billed:").SemiBold();
-                        col.Item().Text(TotalBilled.ToString("C"));
+                        col.Item().Text("TOTAL BILLED").FontSize(10).Bold().FontColor(Colors.Blue.Medium);
+                        col.Item().Text(TotalBilled.ToString("C")).FontSize(16).Bold();
+                        col.Item().Text($"{RevenueData.Sum(x => x.BillCount)} bills").FontSize(10).FontColor(Colors.Grey.Medium);
                     });
-                    row.RelativeColumn().Column(col =>
+
+                    // Total Paid
+                    row.RelativeColumn().Background("#e8f5e9").Padding(10).Column(col =>
                     {
-                        col.Item().Text("Total Paid:").SemiBold();
-                        col.Item().Text(TotalPaid.ToString("C"));
+                        col.Item().Text("TOTAL COLLECTED").FontSize(10).Bold().FontColor(Colors.Green.Darken3);
+                        col.Item().Text(TotalPaid.ToString("C")).FontSize(16).Bold();
+                        col.Item().Text($"{PaidPercentage:P1} collection rate").FontSize(10).FontColor(Colors.Grey.Medium);
                     });
-                    row.RelativeColumn().Column(col =>
+
+                    // Outstanding
+                    row.RelativeColumn().Background("#fff3e0").Padding(10).Column(col =>
                     {
-                        col.Item().Text("Outstanding:").SemiBold();
-                        col.Item().Text(TotalOutstanding.ToString("C"));
+                        col.Item().Text("OUTSTANDING").FontSize(10).Bold().FontColor(Colors.Orange.Darken3);
+                        col.Item().Text(TotalOutstanding.ToString("C")).FontSize(16).Bold();
+                        col.Item().Text($"{OutstandingPercentage:P1} of total billed").FontSize(10).FontColor(Colors.Grey.Medium);
+                    });
+
+                    // Overdue
+                    row.RelativeColumn().Background("#ffebee").Padding(10).Column(col =>
+                    {
+                        col.Item().Text("OVERDUE").FontSize(10).Bold().FontColor(Colors.Red.Darken3);
+                        col.Item().Text(OverdueAmount.ToString("C")).FontSize(16).Bold();
+                        col.Item().Text($"{RevenueData.Sum(x => x.OverdueCount)} bills").FontSize(10).FontColor(Colors.Grey.Medium);
                     });
                 });
 
-                column.Item().PaddingVertical(10).LineHorizontal(1).LineColor(Colors.Grey.Medium);
+                // Add padding to the line
+                column.Item().PaddingVertical(10).LineHorizontal(1).LineColor(Colors.Grey.Lighten2);
 
                 // Details table
                 column.Item().Table(table =>
@@ -166,15 +228,17 @@ namespace ApartmentBillingSystem.Pages.Reports
                         columns.RelativeColumn(2);
                         columns.RelativeColumn(2);
                         columns.RelativeColumn(2);
+                        columns.RelativeColumn(2);
                     });
 
                     // Header
                     table.Header(header =>
                     {
-                        header.Cell().Element(CellStyle).Text("Month").SemiBold();
-                        header.Cell().Element(CellStyle).Text("Bills").SemiBold();
-                        header.Cell().Element(CellStyle).Text("Billed").SemiBold();
-                        header.Cell().Element(CellStyle).Text("Paid").SemiBold();
+                        header.Cell().Element(CellHeaderStyle).Text("Period").SemiBold();
+                        header.Cell().Element(CellHeaderStyle).Text("Bills").SemiBold();
+                        header.Cell().Element(CellHeaderStyle).AlignRight().Text("Billed").SemiBold();
+                        header.Cell().Element(CellHeaderStyle).AlignRight().Text("Paid").SemiBold();
+                        header.Cell().Element(CellHeaderStyle).AlignRight().Text("Outstanding").SemiBold();
                     });
 
                     // Rows
@@ -182,35 +246,65 @@ namespace ApartmentBillingSystem.Pages.Reports
                     {
                         table.Cell().Element(CellStyle).Text(item.Month);
                         table.Cell().Element(CellStyle).Text(item.BillCount.ToString());
-                        table.Cell().Element(CellStyle).Text(item.TotalBilled.ToString("C"));
-                        table.Cell().Element(CellStyle).Text(item.TotalPaid.ToString("C"));
+                        table.Cell().Element(CellStyle).AlignRight().Text(item.TotalBilled.ToString("C"));
+                        table.Cell().Element(CellStyle).AlignRight().Text(item.TotalPaid.ToString("C"));
+                        table.Cell().Element(CellStyle).AlignRight().Text(item.Outstanding.ToString("C"));
                     }
 
                     // Total
-                    table.Cell().ColumnSpan(2).Element(CellStyle).Text("TOTAL").SemiBold();
-                    table.Cell().Element(CellStyle).Text(TotalBilled.ToString("C")).SemiBold();
-                    table.Cell().Element(CellStyle).Text(TotalPaid.ToString("C")).SemiBold();
+                    table.Cell().ColumnSpan(2).Element(CellFooterStyle).Text("TOTAL").SemiBold();
+                    table.Cell().Element(CellFooterStyle).AlignRight().Text(TotalBilled.ToString("C")).SemiBold();
+                    table.Cell().Element(CellFooterStyle).AlignRight().Text(TotalPaid.ToString("C")).SemiBold();
+                    table.Cell().Element(CellFooterStyle).AlignRight().Text(TotalOutstanding.ToString("C")).SemiBold();
+                });
+
+                // Add a notes section with proper padding
+                column.Item().Column(notes =>
+                {
+                    notes.Item().PaddingBottom(5).Text("NOTES").FontSize(12).Bold();
+                    notes.Item().Text("* Outstanding amount includes all unpaid and partially paid bills.");
+                    notes.Item().Text($"* Report generated on {DateTime.Now:MMMM dd, yyyy} at {DateTime.Now:h:mm tt}");
                 });
             });
         }
-
         private void ComposeFooter(IContainer container)
         {
-            container.AlignCenter().Text(text =>
+            container.BorderTop(1).BorderColor(Colors.Grey.Lighten2).PaddingTop(5).Row(row =>
             {
-                text.Span("Page ");
-                text.CurrentPageNumber();
-                text.Span(" of ");
-                text.TotalPages();
+                row.RelativeColumn().Text(t =>
+                {
+                    t.Span("Page ");
+                    t.CurrentPageNumber();
+                });
+                row.RelativeColumn().AlignRight().Text($"Apartment Billing System | {DateTime.Now.Year}");
             });
         }
 
         private IContainer CellStyle(IContainer container)
         {
             return container
-                .Border(1)
+                .BorderBottom(1)
                 .BorderColor(Colors.Grey.Lighten2)
-                .Padding(5);
+                .PaddingVertical(5);
+        }
+
+        private IContainer CellHeaderStyle(IContainer container)
+        {
+            return container
+                .BorderBottom(1)
+                .BorderColor(Colors.Grey.Medium)
+                .PaddingVertical(5)
+                .Background(Colors.Grey.Lighten4);
+        }
+
+        private IContainer CellFooterStyle(IContainer container)
+        {
+            return container
+                .BorderTop(1)
+                .BorderBottom(1)
+                .BorderColor(Colors.Grey.Medium)
+                .PaddingVertical(5)
+                .Background(Colors.Grey.Lighten4);
         }
     }
 }

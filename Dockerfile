@@ -3,27 +3,26 @@ FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
 # Copy csproj and restore
-COPY ApartmentBillingSystem.csproj .
-RUN dotnet restore ApartmentBillingSystem.csproj
+COPY ["ApartmentBillingSystem.csproj", "./"]
+RUN dotnet restore "ApartmentBillingSystem.csproj"
 
-# Copy everything and build
+# Copy everything else and build
 COPY . .
-RUN dotnet build ApartmentBillingSystem.csproj -c Release -o /app/build
-
-# Publish Stage
-FROM build AS publish
-RUN dotnet publish ApartmentBillingSystem.csproj -c Release -o /app/publish
+RUN dotnet publish "ApartmentBillingSystem.csproj" -c Release -o /app/publish
 
 # Runtime Stage
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
 WORKDIR /app
 
+# Expose port 80 for HTTP
 EXPOSE 80
-EXPOSE 443
 
+# Set environment variables
 ENV ASPNETCORE_ENVIRONMENT=Production
-ENV ConnectionStrings__DefaultConnection="Data Source=(localdb)\\MSSQLLocalDB;Initial Catalog=HostelBillingDB;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;"
+ENV ASPNETCORE_URLS=http://+:80
 
-COPY --from=publish /app/publish .
+# Copy the published app from the build stage
+COPY --from=build /app/publish .
 
+# Set the entry point
 ENTRYPOINT ["dotnet", "ApartmentBillingSystem.dll"]
