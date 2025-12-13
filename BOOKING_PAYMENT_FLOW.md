@@ -195,14 +195,6 @@ This correctly passes the apartment ID to the BookDetails page, ensuring the cor
 - [ ] Apartment image displays on tenant dashboard
 - [ ] Fallback placeholder shows if image fails to load
 
-## URLs
-
-- **Application:** http://localhost:5022
-- **Login:** http://localhost:5022/Account/Login
-- **Browse Apartments:** http://localhost:5022/Portal/Book
-- **Tenant Dashboard:** http://localhost:5022/Portal/Dashboard
-- **My Payments:** http://localhost:5022/Portal/Payments
-- **Bills Management (Admin):** http://localhost:5022/Bills
 
 ## Notes
 
