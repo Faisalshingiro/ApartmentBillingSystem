@@ -87,7 +87,7 @@ This project implements the Repository pattern to abstract the data access layer
 ### Running Tests
 
 ```bash
-cd ApartmentBillingSystem.Tests
+cd ApartmentBillingSystem.UnitTests
 dotnet test
 ```
 
