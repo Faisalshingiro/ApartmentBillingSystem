@@ -105,8 +105,8 @@ dotnet test
    docker-compose up --build -d
    ```
 3. The application will be available at:
-   - Web Interface: http://localhost:8080
-   - Database: localhost,1433 (sa/YourStrong@Passw0rd)
+   - Web Interface: http://localhost:5000
+   - Database: localhost,1433 (sauser/Faisal@12)
 
 4. To stop the containers:
    ```bash
@@ -134,14 +134,14 @@ Edit `appsettings.json` and update the connection string if needed:
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=ApartmentBillingSystem;Trusted_Connection=True;MultipleActiveResultSets=true"
+    "DefaultConnection": "Server=host.docker.internal,1433;Database=HostelBillingDB;User Id=sauser;Password=Faisal@12;TrustServerCertificate=True;"
   }
 }
 ```
 
 For SQL Server Express, use:
 ```
-Server=localhost\\SQLEXPRESS;Database=ApartmentBillingSystem;Trusted_Connection=True;MultipleActiveResultSets=true
+Server=host.docker.internal,1433;Database=HostelBillingDB;User Id=sauser;Password=Faisal@12;TrustServerCertificate=True;
 ```
 
 ### 3. Install Entity Framework Tools (if not already installed)
